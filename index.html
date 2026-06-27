@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adjective Adventure: Interactive Learning Masterclass</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom smooth scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Perspective for card flip */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        /* Tap feedback animations */
+        .active-tap:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navigation / Top Stats Panel -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-md shadow-indigo-200">
+                    <i class="fa-solid fa-graduation-cap text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-900 tracking-tight">Adjective Adventure</h1>
+                    <p class="text-xs font-semibold text-indigo-600 uppercase tracking-widest">Interactive Masterclass</p>
+                </div>
+            </div>
+
+            <!-- Global Scorecard / Gamification Tracker -->
+            <div class="flex items-center gap-6 bg-slate-50 px-5 py-2.5 rounded-2xl border border-slate-200/60 shadow-sm w-full md:w-auto justify-around">
+                <div class="text-center">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Score</p>
+                    <p class="text-lg font-extrabold text-indigo-600" id="global-score">0 XP</p>
+                </div>
+                <div class="h-8 w-px bg-slate-200"></div>
+                <div class="text-center">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Activities Done</p>
+                    <p class="text-lg font-extrabold text-emerald-600" id="global-progress">0 / 9</p>
+                </div>
+                <div class="h-8 w-px bg-slate-200"></div>
+                <div class="text-center">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Level Status</p>
+                    <span id="level-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                        <i class="fa-solid fa-star text-[10px]"></i> Novice
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container with Side Panel and Activity Viewports -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Tab Navigation (Left Sidebar on Desktop, Top Scrollable Bar on Mobile) -->
+        <aside class="lg:w-1/4 flex-shrink-0">
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sticky top-28 space-y-2 max-h-[calc(100vh-140px)] overflow-y-auto">
+                <h2 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider px-3 mb-3">Course Curriculum</h2>
+                
+                <!-- Tab Button Templates (Dynamic State management controlled via JS) -->
+                <nav class="space-y-1" id="tab-navigation">
+                    <button onclick="switchTab(0)" class="tab-btn w-full flex items-center justify-between p-3 rounded-xl transition-all duration-200 font-medium text-sm text-left bg-indigo-50 text-indigo-700 font-bold border border-indigo-100/50">
+                        <span class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-indigo-600 text-white font-bold text-xs shadow-sm">1</span>
+                            <span>1. Definition Flips</span>
+                        </span>
+                        <i id="indicator-0" class="fa-solid fa-circle text-indigo-300 text-[10px]"></i>
+                    </button>
+                    
+                    <button onclick="switchTab(1)" class="tab-btn w-full flex items-center justify-between p-3 rounded-xl transition-all duration-200 font-medium text-sm text-left text-slate-600 hover:bg-slate-50 hover:text-slate-950">
+                        <span class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-200 text-slate-700 font-bold text-xs">2</span>
+                            <span>2. Sound & Sight</span>
+                        </span>
+                        <i id="indicator-1" class="fa-solid fa-circle-notch text-slate-300 text-[10px]"></i>
+                    </button>
+                    
+                    <button onclick="switchTab(2)" class="tab-btn w-full flex items-center justify-between p-3 rounded-xl transition-all duration-200 font-medium text-sm text-left text-slate-600 hover:bg-slate-50 hover:text-slate-950">
+                        <span class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-200 text-slate-700 font-bold text-xs">3</span>
+                            <span>3. Narrative Story</span>
+                        </span>
+                        <i id="indicator-2" class="fa-solid fa-circle-notch text-slate-300 text-[10px]"></i>
+                    </button>
+
+                    <button onclick="switchTab(3)" class="tab-btn w-full flex items-center justify-between p-3 rounded-xl transition-all duration-200 font-medium text-sm text-left text-slate-600 hover:bg-slate-50 hover:text-slate-950">
+                        <span class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-200 text-slate-700 font-bold text-xs">4</span>
+                            <span>4. Multiple Choice</span>
+                        </span>
+                        <i id="indicator-3" class="fa-solid fa-circle-notch text-slate-300 text-[10px]"></i>
+                    </button>
+
+                    <button onclick="switchTab(4)" class="tab-btn w-full flex items-center justify-between p-3 rounded-xl transition-all duration-200 font-medium text-sm text-left text-slate-600 hover:bg-slate-50 hover:text-slate-950">
+                        <span class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-200 text-slate-700 font-bold text-xs">5</span>
+                            <span>5. News Headlines</span>
+                        </span>
+                        <i id="indicator-5" class="fa-solid fa-circle-notch text-slate-300 text-[10px]"></i>
+                    </button>
+
+                    <button onclick="switchTab(5)" class="tab-btn w-full flex items-center justify-between p-3 rounded-xl transition-all duration-200 font-medium text-sm text-left text-slate-600 hover:bg-slate-50 hover:text-slate-950">
+                        <span class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-200 text-slate-700 font-bold text-xs">6</span>
+                            <span>6. Tap to Reveal Fill</span>
+                        </span>
+                        <i id="indicator-4" class="fa-solid fa-circle-notch text-slate-300 text-[10px]"></i>
+                    </button>
+
+                    <button onclick="switchTab(6)" class="tab-btn w-full flex items-center justify-between p-3 rounded-xl transition-all duration-200 font-medium text-sm text-left text-slate-600 hover:bg-slate-50 hover:text-slate-950">
+                        <span class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-200 text-slate-700 font-bold text-xs">7</span>
+                            <span>7. Pop Culture Media</span>
+                        </span>
+                        <i id="indicator-6" class="fa-solid fa-circle-notch text-slate-300 text-[10px]"></i>
+                    </button>
+
+                    <button onclick="switchTab(7)" class="tab-btn w-full flex items-center justify-between p-3 rounded-xl transition-all duration-200 font-medium text-sm text-left text-slate-600 hover:bg-slate-50 hover:text-slate-950">
+                        <span class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-200 text-slate-700 font-bold text-xs">8</span>
+                            <span>8. Listening Lab</span>
+                        </span>
+                        <i id="indicator-7" class="fa-solid fa-circle-notch text-slate-300 text-[10px]"></i>
+                    </button>
+
+                    <button onclick="switchTab(8)" class="tab-btn w-full flex items-center justify-between p-3 rounded-xl transition-all duration-200 font-medium text-sm text-left text-slate-600 hover:bg-slate-50 hover:text-slate-950">
+                        <span class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-200 text-slate-700 font-bold text-xs">9</span>
+                            <span>9. Ultimate T/F Exam</span>
+                        </span>
+                        <i id="indicator-8" class="fa-solid fa-circle-notch text-slate-300 text-[10px]"></i>
+                    </button>
+                </nav>
+
+                <!-- Help / Support banner in Sidebar -->
+                <div class="mt-6 p-4 bg-slate-50 rounded-xl border border-slate-200/60">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <i class="fa-solid fa-circle-info text-indigo-600 text-sm"></i>
+                        <h4 class="text-xs font-bold text-slate-900">Need Help?</h4>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">Turn on your device speaker! The app utilizes automated text-to-speech for highly engaging audio modules.</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Viewport -->
+        <section class="lg:w-3/4 flex flex-col gap-6">
+
+            <!-- Tab 1: Reading activities which shows the definition and tap to reveal the word -->
+            <div id="tab-panel-0" class="tab-panel flex flex-col gap-6">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-sm">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Exercise 1 of 9</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Definition Flip Flashcards</h2>
+                    <p class="text-sm text-slate-500 mt-2 leading-relaxed">Read each definition below carefully. Try to guess the corresponding vocabulary adjective, then tap the card to flip and reveal the target word!</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="flashcard-grid">
+                    <!-- Cards will be populated dynamically in JavaScript -->
+                </div>
+
+                <!-- Complete Button -->
+                <div class="flex justify-end mt-4">
+                    <button onclick="completeSection(0)" class="active-tap bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg shadow-indigo-200 transition-all duration-200 flex items-center gap-2">
+                        <span>Mark Module Completed</span>
+                        <i class="fa-solid fa-circle-check"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 2: Tap images to hear audio, images with words below -->
+            <div id="tab-panel-1" class="tab-panel hidden flex flex-col gap-6">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-sm">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Exercise 2 of 9</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Sight & Sound Tap Cards</h2>
+                    <p class="text-sm text-slate-500 mt-2 leading-relaxed">Click any of the cards below to see its visual graphic representing the word, and hear it spoken aloud dynamically via high-fidelity Text-To-Speech.</p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4" id="audio-sight-grid">
+                    <!-- Cards will be populated dynamically in JavaScript -->
+                </div>
+
+                <!-- Complete Button -->
+                <div class="flex justify-end mt-4">
+                    <button onclick="completeSection(1)" class="active-tap bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg shadow-indigo-200 transition-all duration-200 flex items-center gap-2">
+                        <span>Mark Module Completed</span>
+                        <i class="fa-solid fa-circle-check"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 3: Narrative Story with Cover Boxes -->
+            <div id="tab-panel-2" class="tab-panel hidden flex flex-col gap-6">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-sm">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Exercise 3 of 9</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Story Blank Solver</h2>
+                    <p class="text-sm text-slate-500 mt-2 leading-relaxed">Read the fantasy story below. Choose the correct adjective from the word bank to complete each sentence. Tap on each covered blank to reveal the correct answer!</p>
+                </div>
+
+                <!-- Word Bank Box -->
+                <div class="bg-indigo-50 border border-indigo-100/60 p-5 rounded-2xl">
+                    <h3 class="text-xs font-extrabold text-indigo-800 uppercase tracking-widest mb-3 text-center">Word Bank Box</h3>
+                    <div class="flex flex-wrap gap-2 justify-center" id="story-word-bank">
+                        <!-- Words dynamically generated -->
+                    </div>
+                </div>
+
+                <!-- Interactive Narrative Book UI -->
+                <div class="bg-amber-50/40 border border-amber-200/50 p-6 sm:p-10 rounded-3xl shadow-inner relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-3 text-amber-900/10 text-9xl pointer-events-none">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-amber-900 mb-6 text-center italic font-serif">"The Grand Journey of Leo and Maya"</h3>
+                    
+                    <p class="text-slate-700 leading-loose text-base sm:text-lg font-serif" id="narrative-text">
+                        Once upon a time, in a 
+                        <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'big')">TAP TO REVEAL</span> 
+                        valley, lived two friends. Leo drove a 
+                        <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'fast')">TAP TO REVEAL</span> 
+                        sports car, while Maya preferred her 
+                        <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'slow')">TAP TO REVEAL</span> 
+                        bicycle. One sunny morning, they decided to explore the 
+                        <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'old')">TAP TO REVEAL</span> 
+                        castle on top of the hill. Maya bought a 
+                        <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'cheap')">TAP TO REVEAL</span> 
+                        map for only one dollar, but Leo purchased an extremely 
+                        <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'expensive')">TAP TO REVEAL</span> 
+                        GPS tracking system. <br><br>
+                        To reach the destination, they had to cross a 
+                        <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'long')">TAP TO REVEAL</span> 
+                        bridge spanning across a deep canyon. However, Maya took a shortcut through a 
+                        <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'short')">TAP TO REVEAL</span> 
+                        forest path. When they finally met at the high summit, they discovered a brand 
+                        <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'new')">TAP TO REVEAL</span> 
+                        wooden chest instead of an antique gold trunk. Inside lay a tiny, 
+                        <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'small')">TAP TO REVEAL</span> 
+                        key that beautifully unlocked all the long-lost magical secrets of the entire valley!
+                    </p>
+                </div>
+
+                <!-- Reset Story and Complete Row -->
+                <div class="flex justify-between items-center mt-4">
+                    <button onclick="resetStory()" class="text-slate-500 hover:text-slate-800 font-semibold text-sm transition flex items-center gap-1">
+                        <i class="fa-solid fa-arrow-rotate-left"></i> Reset Story
+                    </button>
+                    <button onclick="completeSection(2)" class="active-tap bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg shadow-indigo-200 transition-all duration-200 flex items-center gap-2">
+                        <span>Mark Module Completed</span>
+                        <i class="fa-solid fa-circle-check"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 4: Multiple Choice Exercises with sentence context and visual assets -->
+            <div id="tab-panel-3" class="tab-panel hidden flex flex-col gap-6">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-sm flex justify-between items-start flex-wrap gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Exercise 4 of 9</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Multiple Choice Challenge</h2>
+                        <p class="text-sm text-slate-500 mt-2 leading-relaxed">Choose the appropriate vocabulary adjective that correctly fits into the blank sentence space.</p>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-100 px-4 py-2 rounded-xl text-center">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase">Quiz Score</p>
+                        <p class="text-lg font-black text-indigo-700" id="mc-quiz-score">0 / 10</p>
+                    </div>
+                </div>
+
+                <!-- MC Container -->
+                <div class="flex flex-col gap-5" id="mc-exercises-container">
+                    <!-- 10 Interactive MC Questions populated by JavaScript -->
+                </div>
+
+                <!-- Submit and Reset Buttons -->
+                <div class="flex justify-end mt-4">
+                    <button onclick="completeSection(3)" class="active-tap bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg shadow-indigo-200 transition-all duration-200 flex items-center gap-2">
+                        <span>Mark Module Completed</span>
+                        <i class="fa-solid fa-circle-check"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 5: News Headlines with Synonym Reveal boxes -->
+            <div id="tab-panel-4" class="tab-panel hidden flex flex-col gap-6">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-sm">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Exercise 5 of 9</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Headline Synonym Investigator</h2>
+                    <p class="text-sm text-slate-500 mt-2 leading-relaxed">Review the news headlines below that utilize the target adjectives. Tap on each highlighted headline block to reveal synonyms for each highlighted word!</p>
+                </div>
+
+                <div class="flex flex-col gap-4" id="headlines-container">
+                    <!-- Dynamic Headlines Populated in JS -->
+                </div>
+
+                <!-- Complete Button -->
+                <div class="flex justify-end mt-4">
+                    <button onclick="completeSection(4)" class="active-tap bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg shadow-indigo-200 transition-all duration-200 flex items-center gap-2">
+                        <span>Mark Module Completed</span>
+                        <i class="fa-solid fa-circle-check"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 6: Fill-in-the-blanks with click-to-reveal boxes -->
+            <div id="tab-panel-5" class="tab-panel hidden flex flex-col gap-6">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-sm">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Exercise 6 of 9</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Reveal Fill-In-The-Blanks</h2>
+                    <p class="text-sm text-slate-500 mt-2 leading-relaxed">Study the context clues in each sentence. Click on the covered block to magically reveal the target adjective that matches and completes the thought.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="fitb-reveal-grid">
+                    <!-- 10 sentences dynamically generated here -->
+                </div>
+
+                <!-- Reset FITB & Complete Button -->
+                <div class="flex justify-between items-center mt-4">
+                    <button onclick="resetFitbReveals()" class="text-slate-500 hover:text-slate-800 font-semibold text-sm transition flex items-center gap-1">
+                        <i class="fa-solid fa-arrow-rotate-left"></i> Cover All Boxes
+                    </button>
+                    <button onclick="completeSection(5)" class="active-tap bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg shadow-indigo-200 transition-all duration-200 flex items-center gap-2">
+                        <span>Mark Module Completed</span>
+                        <i class="fa-solid fa-circle-check"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 7: Video game simulation featuring quotes from cinema -->
+            <div id="tab-panel-6" class="tab-panel hidden flex flex-col gap-6">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-sm">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Exercise 7 of 9</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Pop Culture Quote Engine</h2>
+                    <p class="text-sm text-slate-500 mt-2 leading-relaxed">Experience quotes from iconic cinema and series! Click "Play Quote Audio" to trigger high-quality Speech Synthesis reading the lines, then click "Reveal Target Adjective" to show what word was used.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="pop-culture-grid">
+                    <!-- Dynamic Media components -->
+                </div>
+
+                <!-- Complete Button -->
+                <div class="flex justify-end mt-4">
+                    <button onclick="completeSection(6)" class="active-tap bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg shadow-indigo-200 transition-all duration-200 flex items-center gap-2">
+                        <span>Mark Module Completed</span>
+                        <i class="fa-solid fa-circle-check"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 8: Definition Listening Lab with Dynamic TTS Audio -->
+            <div id="tab-panel-7" class="tab-panel hidden flex flex-col gap-6">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-sm">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Exercise 8 of 9</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Interactive Listening Lab</h2>
+                    <p class="text-sm text-slate-500 mt-2 leading-relaxed">Turn your sound up! Press the speaker button to hear the audio speak a full sentence of definition. After listening, tap "Reveal Answer" to show the target word!</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="listening-lab-grid">
+                    <!-- Loaded dynamically via scripts -->
+                </div>
+
+                <!-- Complete Button -->
+                <div class="flex justify-end mt-4">
+                    <button onclick="completeSection(7)" class="active-tap bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg shadow-indigo-200 transition-all duration-200 flex items-center gap-2">
+                        <span>Mark Module Completed</span>
+                        <i class="fa-solid fa-circle-check"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 9: Final True/False Examination with instant validation feedback -->
+            <div id="tab-panel-8" class="tab-panel hidden flex flex-col gap-6">
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-sm flex justify-between items-start flex-wrap gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Exercise 9 of 9</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Adjective Ultimate Exam (T/F)</h2>
+                        <p class="text-sm text-slate-500 mt-2 leading-relaxed">Test your overall mastery by determining if each statement below is True or False. Points are added instantly!</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 px-4 py-2 rounded-xl text-center">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase">Exam Score</p>
+                        <p class="text-lg font-black text-emerald-700" id="exam-score">0 / 10</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-4" id="exam-container">
+                    <!-- Exam items injected here -->
+                </div>
+
+                <!-- Action Button rows -->
+                <div class="flex justify-between items-center mt-4">
+                    <button onclick="resetExam()" class="text-slate-500 hover:text-slate-800 font-semibold text-sm transition flex items-center gap-1">
+                        <i class="fa-solid fa-arrow-rotate-left"></i> Reset Exam
+                    </button>
+                    <button onclick="completeSection(8)" class="active-tap bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg shadow-emerald-200 transition-all duration-200 flex items-center gap-2">
+                        <span>Finish & Calculate Level</span>
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Master Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-10 mt-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="flex justify-center gap-6 mb-4">
+                <span class="inline-block text-slate-500">Big & Small</span>
+                <span class="inline-block text-slate-500">•</span>
+                <span class="inline-block text-slate-500">Old & New</span>
+                <span class="inline-block text-slate-500">•</span>
+                <span class="inline-block text-slate-500">Cheap & Expensive</span>
+                <span class="inline-block text-slate-500">•</span>
+                <span class="inline-block text-slate-500">Long & Short</span>
+                <span class="inline-block text-slate-500">•</span>
+                <span class="inline-block text-slate-500">Fast & Slow</span>
+            </div>
+            <p class="text-sm">&copy; 2026 Adjective Adventure Masterclass. All interactive activities are complete, self-contained, and ready for use.</p>
+        </div>
+    </footer>
+
+    <!-- Audio Speech Synthesis Notification Modal -->
+    <div id="audio-toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-slate-950 text-white px-5 py-3 rounded-xl flex items-center gap-3 shadow-2xl">
+        <i class="fa-solid fa-volume-high text-emerald-400 animate-pulse"></i>
+        <p class="text-xs font-medium" id="audio-toast-text">Speaking aloud...</p>
+    </div>
+
+    <!-- JavaScript Game/Application Engine Logic -->
+    <script>
+        // Global variables and exercise configurations
+        let totalScore = 0;
+        const totalCompletedExercises = new Set();
+        let activeTab = 0;
+
+        // Core target adjectives
+        const targetWords = ["big", "small", "old", "new", "cheap", "expensive", "long", "short", "fast", "slow"];
+
+        // Data 1: Reading definitions for Flipping Cards
+        const definitions = [
+            { word: "big", def: "Having a size or capacity that is above average; exceptionally large.", phonetic: "/bɪɡ/", emoji: "🐘" },
+            { word: "small", def: "Of a size that is less than average or normal; miniature.", phonetic: "/smɔːl/", emoji: "🐜" },
+            { word: "old", def: "Having lived or existed for a relatively long time; not young or recent.", phonetic: "/əʊld/", emoji: "👴" },
+            { word: "new", def: "Recently made, built, invented, or created; modern and unused.", phonetic: "/njuː/", emoji: "📱" },
+            { word: "cheap", def: "Low in price; costing little money or of affordable value.", phonetic: "/tʃiːp/", emoji: "🖊️" },
+            { word: "expensive", def: "Highly priced; requiring a massive payment or financial investment.", phonetic: "/ɪkˈspensɪv/", emoji: "💎" },
+            { word: "long", def: "Measuring a great distance from end to end; of great length.", phonetic: "/lɒŋ/", emoji: "🐍" },
+            { word: "short", def: "Measuring a small distance from end to end; brief or compact.", phonetic: "/ʃɔːt/", emoji: "📏" },
+            { word: "fast", def: "Capable of moving, operating, or executing at incredibly high velocities.", phonetic: "/fɑːst/", emoji: "🐆" },
+            { word: "slow", def: "Operating, moving, or proceeding at a low speed; unhurried.", phonetic: "/sləʊ/", emoji: "🐌" }
+        ];
+
+        // Custom Visual SVG configurations corresponding to each adjective (Section 2)
+        const visualAssets = {
+            big: `<svg class="w-12 h-12 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="8" cy="16" r="3" fill="currentColor" fill-opacity="0.2"/><circle cx="16" cy="10" r="7" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg>`,
+            small: `<svg class="w-12 h-12 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="12" cy="12" r="2" fill="currentColor" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/></svg>`,
+            old: `<svg class="w-12 h-12 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
+            new: `<svg class="w-12 h-12 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>`,
+            cheap: `<svg class="w-12 h-12 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
+            expensive: `<svg class="w-12 h-12 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" /></svg>`,
+            long: `<svg class="w-12 h-12 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" /></svg>`,
+            short: `<svg class="w-12 h-12 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>`,
+            fast: `<svg class="w-12 h-12 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>`,
+            slow: `<svg class="w-12 h-12 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-11.314l.707.707m11.314 11.314l.707-.707M12 17a5 5 0 110-10 5 5 0 010 10z" /></svg>`
+        };
+
+        // Data 3: Story is written in layout structure natively, state triggers reveal behavior.
+
+        // Data 4: Multiple choice data
+        const mcQuestions = [
+            { id: 1, sentence: "The African elephant is an incredibly ________ animal that weighs up to six tons.", word: "big", options: ["short", "cheap", "big", "slow"], image: "🐘" },
+            { id: 2, sentence: "A ladybug is extremely ________ compared to a domestic house cat.", word: "small", options: ["long", "small", "expensive", "fast"], image: "🐞" },
+            { id: 3, sentence: "My great-grandfather is 96 years ________ but still loves walking.", word: "old", options: ["new", "old", "cheap", "short"], image: "👴" },
+            { id: 4, sentence: "I unboxed a sparkling ________ computer for my coding projects today.", word: "new", options: ["new", "slow", "long", "short"], image: "💻" },
+            { id: 5, sentence: "The simple plastic eraser was very ________, costing only twenty cents.", word: "cheap", options: ["expensive", "long", "cheap", "old"], image: "✏️" },
+            { id: 6, sentence: "Purchasing a solid-gold luxury watch is incredibly ________.", word: "expensive", options: ["cheap", "expensive", "short", "slow"], image: "👑" },
+            { id: 7, sentence: "The Amazon is an incredibly ________ river traversing thousands of miles.", word: "long", options: ["long", "short", "new", "fast"], image: "🏞️" },
+            { id: 8, sentence: "The lecture was very ________, lasting only five minutes before ending.", word: "short", options: ["long", "expensive", "short", "old"], image: "⏳" },
+            { id: 9, sentence: "A predatory cheetah is the world's ________ land mammal.", word: "fast", options: ["slow", "fast", "cheap", "big"], image: "🐆" },
+            { id: 10, sentence: "A garden snail is notoriously ________, traveling inches per minute.", word: "slow", options: ["fast", "long", "slow", "new"], image: "🐌" }
+        ];
+
+        // Data 5: Headlines with Synonym definitions
+        const headlinesData = [
+            { id: 1, text: "Metropolitan Zoo Welcomes a <span class='underline font-bold text-indigo-600'>Big</span> New Giraffe!", word: "big", synonyms: "Huge, Massive, Gigantic, Enormous, Immense" },
+            { id: 2, text: "Tech Lab Designs Ultra <span class='underline font-bold text-indigo-600'>Small</span> Microchip Sensors!", word: "small", synonyms: "Tiny, Miniature, Petite, Compact, Little" },
+            { id: 3, text: "Archaeologists Uncover Extremely <span class='underline font-bold text-indigo-600'>Old</span> Artifacts in Ruins!", word: "old", synonyms: "Ancient, Aged, Vintage, Antique, Historic" },
+            { id: 4, text: "Automaker Unveils a Brand <span class='underline font-bold text-indigo-600'>New</span> Electric Supercar Design!", word: "new", synonyms: "Modern, Fresh, Recent, Novel, Innovative" },
+            { id: 5, text: "Budget Air Carrier Launches <span class='underline font-bold text-indigo-600'>Cheap</span> Interstate Flights!", word: "cheap", synonyms: "Inexpensive, Low-cost, Affordable, Budget, Bargain" },
+            { id: 6, text: "Celebrity Bids on the Most <span class='underline font-bold text-indigo-600'>Expensive</span> Mansion in Europe!", word: "expensive", synonyms: "Costly, Priceless, Premium, High-priced, Valued" },
+            { id: 7, text: "Motorists Complain of Extremely <span class='underline font-bold text-indigo-600'>Long</span> Delays on Interstate 95!", word: "long", synonyms: "Extended, Lengthy, Elongated, Endless, Vast" },
+            { id: 8, text: "Local Director Premieres <span class='underline font-bold text-indigo-600'>Short</span> Documentary Film!", word: "short", synonyms: "Brief, Concise, Abbreviated, Fleeting, Limited" },
+            { id: 9, text: "Internet Company Introduces Super <span class='underline font-bold text-indigo-600'>Fast</span> Fiber Connection!", word: "fast", synonyms: "Rapid, Quick, Swift, Speedy, Accelerated" },
+            { id: 10, text: "Commuters Advised as <span class='underline font-bold text-indigo-600'>Slow</span> Moving Tractors Block Road!", word: "slow", synonyms: "Sluggish, Unhurried, Leisurely, Gradual, Deliberate" }
+        ];
+
+        // Data 6: Fill-In-The-Blanks (FITB) Reveal definitions
+        const fitbSentences = [
+            { id: 1, start: "The massive blue whale is the most ", target: "big", end: " living mammal on our planet." },
+            { id: 2, start: "You need a high-powered microscope to see the ", target: "small", end: " cells of a leaf." },
+            { id: 3, start: "This dusty, leather-bound book is extremely ", target: "old", end: ", printed in the year 1820." },
+            { id: 4, start: "He took pride in the fresh aroma of his clean, brand ", target: "new", end: " sedan." },
+            { id: 5, start: "Street vendor tacos are normally very ", target: "cheap", end: ", costing only a dollar each." },
+            { id: 6, start: "Elite penthouse apartments in Manhattan are incredibly ", target: "expensive", end: " to rent." },
+            { id: 7, start: "The trans-continental flight from Tokyo to London is a very ", target: "long", end: " journey." },
+            { id: 8, start: "He had to wear ", target: "short", end: " sleeves because of the intense afternoon heat." },
+            { id: 9, start: "A cutting-edge bullet train is a remarkably ", target: "fast", end: " way to travel across Japan." },
+            { id: 10, start: "My grandfather walks with a ", target: "slow", end: " and relaxed pace through the park gardens." }
+        ];
+
+        // Data 7: Media Game / Pop culture movie options
+        const popCultureQuotes = [
+            { id: 1, media: "The Lord of the Rings (Movie)", quote: "Even the smallest person can change the course of the future.", target: "small", character: "Galadriel", ttsVoice: "UK Female" },
+            { id: 2, media: "Jaws (Movie)", quote: "You're gonna need a bigger boat.", target: "big", character: "Martin Brody", ttsVoice: "US Male" },
+            { id: 3, media: "Star Wars: A New Hope", quote: "For over a thousand generations, the Jedi were the guardians of the old Republic.", target: "old", character: "Obi-Wan Kenobi", ttsVoice: "UK Male" },
+            { id: 4, media: "The Matrix (Movie)", quote: "No one can tell you what the Matrix is. Welcome to a new world.", target: "new", character: "Morpheus", ttsVoice: "US Male" },
+            { id: 5, media: "The Great Gatsby (Movie)", quote: "Her voice is full of money. It was an expensive luxury.", target: "expensive", character: "Jay Gatsby", ttsVoice: "UK Male" },
+            { id: 6, media: "Fast & Furious (Movie Series)", quote: "I live my life a quarter-mile at a time. For those ten seconds, I'm fast.", target: "fast", character: "Dominic Toretto", ttsVoice: "US Male" },
+            { id: 7, media: "Zootopia (Animated Film)", quote: "Flash is the fastest sloth in the department, but he is still slow.", target: "slow", character: "Judy Hopps", ttsVoice: "US Female" },
+            { id: 8, media: "The Hobbit (Movie)", quote: "It was a long and dangerous road we traveled to find this mountain.", target: "long", character: "Bilbo Baggins", ttsVoice: "UK Male" },
+            { id: 9, media: "Toy Story (Animated Film)", quote: "This is a cheap, plastic imitation of an actual space ranger!", target: "cheap", character: "Woody", ttsVoice: "US Male" },
+            { id: 10, media: "The Wizard of Oz (Movie)", quote: "We have had a short journey, but our magical hearts are forever changed.", target: "short", character: "Dorothy", ttsVoice: "US Female" }
+        ];
+
+        // Data 8: Listening Lab sentences
+        const listeningSentences = [
+            { id: 1, word: "big", speech: "This target adjective defines something characterized by large size, immense bulk, or tremendous capacity.", hint: "Size category: opposite of tiny." },
+            { id: 2, word: "small", speech: "This describes objects that are petite, minor in scale, or microscopic.", hint: "Size category: opposite of immense." },
+            { id: 3, word: "old", speech: "Use this word to describe something that has existed for a very long duration or is ancient.", hint: "Age category: opposite of recent." },
+            { id: 4, word: "new", speech: "This refers to something recently manufactured, unboxed, or created.", hint: "Age category: opposite of ancient." },
+            { id: 5, word: "cheap", speech: "This word means costing very little money, affordable, or budget-friendly.", hint: "Value category: opposite of costly." },
+            { id: 6, word: "expensive", speech: "This describes items of high cost, luxury pricing, or premium expense.", hint: "Value category: opposite of affordable." },
+            { id: 7, word: "long", speech: "This describes an extended spatial dimension or time period.", hint: "Length category: opposite of brief." },
+            { id: 8, word: "short", speech: "This refers to limited physical extension or briefly constrained durations.", hint: "Length category: opposite of lengthy." },
+            { id: 9, word: "fast", speech: "This adjective describes objects moving at extremely high velocities or swift speeds.", hint: "Speed category: opposite of sluggish." },
+            { id: 10, word: "slow", speech: "This describes a relaxed, leisurely, or slug-paced momentum.", hint: "Speed category: opposite of swift." }
+        ];
+
+        // Data 9: Final True/False Examination questions
+        const tfExamData = [
+            { id: 1, text: "A turtle or a garden snail is generally faster than a wild cheetah.", answer: false, explanation: "Incorrect. Cheetahs run up to 70 mph, whereas snails move inches per minute!" },
+            { id: 2, text: "An expensive luxury jewelry piece usually costs a tiny amount of pocket change.", answer: false, explanation: "Incorrect. Expensive items cost a substantial sum of money." },
+            { id: 3, text: "A brand-new automobile has never been pre-owned or heavily used by another driver.", answer: true, explanation: "Correct! New means recently manufactured or untouched." },
+            { id: 4, text: "An African elephant is considered a small animal compared to a standard ladybug.", answer: false, explanation: "Incorrect. Elephants are giant land mammals, while ladybugs are tiny insects." },
+            { id: 5, text: "A long highway stretch spans many kilometers from end to end.", answer: true, explanation: "Correct! Long denotes considerable spatial length." },
+            { id: 6, text: "A cheap street snack is highly-priced, luxury-crafted, and requires substantial budgets.", answer: false, explanation: "Incorrect. Cheap means affordable and low-cost." },
+            { id: 7, text: "A very short reading story can typically be finished in just a few minutes.", answer: true, explanation: "Correct! Short indicates a brief length or duration." },
+            { id: 8, text: "An old castle has stood on its stone foundations for many decades or centuries.", answer: true, explanation: "Correct! Old implies historical length of existence." },
+            { id: 9, text: "Supersonic passenger jets fly at incredibly fast and rapid velocities.", answer: true, explanation: "Correct! Fast represents high speed or momentum." },
+            { id: 10, text: "A small metal key is physically incapable of unlocking a big heavy wooden door.", answer: false, explanation: "Incorrect. Key sizes are independent of lock-opening mechanics; small keys open giant locks all the time." }
+        ];
+
+
+        // Dynamic Voice Synthesis engine with visual feedback
+        function triggerSpeech(text, customLabel = "Speaking word") {
+            if ('speechSynthesis' in window) {
+                // Cancel ongoing speak requests
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9; // clear, comfortable pace
+                utterance.pitch = 1.0;
+                
+                // Show floating visual TTS notification
+                const toast = document.getElementById("audio-toast");
+                const toastText = document.getElementById("audio-toast-text");
+                toastText.innerText = `${customLabel}: "${text}"`;
+                toast.classList.remove("translate-y-24", "opacity-0");
+                toast.classList.add("translate-y-0", "opacity-100");
+                
+                utterance.onend = () => {
+                    setTimeout(() => {
+                        toast.classList.remove("translate-y-0", "opacity-100");
+                        toast.classList.add("translate-y-24", "opacity-0");
+                    }, 1200);
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } else {
+                console.warn("Speech Synthesis not supported in this browser.");
+            }
+        }
+
+        function switchTab(index) {
+            activeTab = index;
+            // Hide all panels
+            document.querySelectorAll(".tab-panel").forEach((panel, i) => {
+                if(i === index) {
+                    panel.classList.remove("hidden");
+                } else {
+                    panel.classList.add("hidden");
+                }
+            });
+
+            // Re-style sidebar tabs
+            document.querySelectorAll(".tab-btn").forEach((btn, i) => {
+                if(i === index) {
+                    btn.className = "tab-btn w-full flex items-center justify-between p-3 rounded-xl transition-all duration-200 font-medium text-sm text-left bg-indigo-50 text-indigo-700 font-bold border border-indigo-100/50 shadow-sm";
+                    // Icon color update
+                    btn.querySelector("span span").className = "w-8 h-8 rounded-lg flex items-center justify-center bg-indigo-600 text-white font-bold text-xs shadow-sm";
+                } else {
+                    btn.className = "tab-btn w-full flex items-center justify-between p-3 rounded-xl transition-all duration-200 font-medium text-sm text-left text-slate-600 hover:bg-slate-50 hover:text-slate-950 border border-transparent";
+                    btn.querySelector("span span").className = "w-8 h-8 rounded-lg flex items-center justify-center bg-slate-200 text-slate-700 font-bold text-xs";
+                }
+            });
+
+            // Smooth scroll content area to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Section Completed triggers
+        function completeSection(index) {
+            if (!totalCompletedExercises.has(index)) {
+                totalCompletedExercises.add(index);
+                totalScore += 50; // Earn 50 XP per completed section
+                updateGlobalDashboard();
+            }
+            
+            // Mark indicators in sidebar
+            const indicator = document.getElementById(`indicator-${index}`);
+            if(indicator) {
+                indicator.className = "fa-solid fa-circle-check text-emerald-500 text-sm animate-bounce";
+            }
+
+            // Fire interactive celebratory effect & proceed to next section automatically
+            if (index < 8) {
+                setTimeout(() => {
+                    switchTab(index + 1);
+                }, 400);
+            } else {
+                displayLevelUnlockedAlert();
+            }
+        }
+
+        // Global metrics visual updater
+        function updateGlobalDashboard() {
+            document.getElementById("global-score").innerText = `${totalScore} XP`;
+            document.getElementById("global-progress").innerText = `${totalCompletedExercises.size} / 9`;
+            
+            const badge = document.getElementById("level-badge");
+            if (totalScore >= 450) {
+                badge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800 animate-pulse";
+                badge.innerHTML = `<i class="fa-solid fa-crown text-[10px]"></i> Grandmaster`;
+            } else if (totalScore >= 250) {
+                badge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800";
+                badge.innerHTML = `<i class="fa-solid fa-shield-halved text-[10px]"></i> Intermediate`;
+            } else if (totalScore >= 50) {
+                badge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800";
+                badge.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i> Apprentice`;
+            }
+        }
+
+        function displayLevelUnlockedAlert() {
+            const toast = document.getElementById("audio-toast");
+            const toastText = document.getElementById("audio-toast-text");
+            toastText.innerText = `Masterclass Completed! Final Score: ${totalScore} XP! 🎉`;
+            toast.classList.remove("translate-y-24", "opacity-0");
+            toast.classList.add("translate-y-0", "opacity-100");
+            setTimeout(() => {
+                toast.classList.remove("translate-y-0", "opacity-100");
+                toast.classList.add("translate-y-24", "opacity-0");
+            }, 5000);
+        }
+
+
+        function initDefinitionsFlip() {
+            const container = document.getElementById("flashcard-grid");
+            container.innerHTML = ""; // Clear
+            
+            definitions.forEach((item, index) => {
+                const card = document.createElement("div");
+                card.className = "h-48 perspective-1000 cursor-pointer group";
+                
+                // Flashcard inner wrapper supporting rotational transformation
+                card.innerHTML = `
+                    <div id="fc-${index}" onclick="flipCard('${index}')" class="w-full h-full relative transform-style-3d transition-all duration-500 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-indigo-400 hover:shadow-md">
+                        
+                        <!-- Front Face of Card -->
+                        <div class="absolute inset-0 backface-hidden p-6 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="bg-indigo-50 text-indigo-600 font-bold text-xs px-2.5 py-1 rounded-full">Definition #${index + 1}</span>
+                                <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Tap to Flip <i class="fa-solid fa-arrow-rotate-right"></i></span>
+                            </div>
+                            <p class="text-sm font-semibold text-slate-800 leading-relaxed mt-2">
+                                "${item.def}"
+                            </p>
+                            <div class="h-2"></div>
+                        </div>
+
+                        <!-- Rear Face of Card -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 p-6 flex flex-col justify-between bg-indigo-600 rounded-2xl text-white">
+                            <div class="flex items-center justify-between">
+                                <span class="bg-indigo-500 text-white font-bold text-xs px-2.5 py-1 rounded-full">Revealed Word</span>
+                                <button onclick="event.stopPropagation(); triggerSpeech('${item.word}', 'Pronunciation')" class="text-white hover:text-yellow-300 transition text-lg">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                            <div class="text-center my-auto flex flex-col items-center">
+                                <span class="text-3xl mb-1">${item.emoji}</span>
+                                <h3 class="text-3xl font-black capitalize tracking-tight">${item.word}</h3>
+                                <p class="text-xs text-indigo-200 mt-1 font-mono">${item.phonetic}</p>
+                            </div>
+                            <p class="text-[10px] text-center text-indigo-100 uppercase tracking-widest font-bold">Tap to hide</p>
+                        </div>
+
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function flipCard(idx) {
+            const innerCard = document.getElementById(`fc-${idx}`);
+            if (innerCard.classList.contains("rotate-y-180")) {
+                innerCard.classList.remove("rotate-y-180");
+            } else {
+                innerCard.classList.add("rotate-y-180");
+                // Trigger quick pleasant text pronunciation
+                triggerSpeech(definitions[idx].word, "Revealed");
+            }
+        }
+
+
+        function initSoundAndSight() {
+            const container = document.getElementById("audio-sight-grid");
+            container.innerHTML = "";
+            
+            definitions.forEach((item, index) => {
+                const card = document.createElement("button");
+                card.onclick = () => triggerSpeech(item.word, "Word Audio");
+                card.className = "active-tap flex flex-col items-center justify-center p-6 bg-white border border-slate-100 hover:border-indigo-200 hover:shadow-md rounded-2xl transition duration-200 text-center gap-3 shadow-sm group";
+                
+                card.innerHTML = `
+                    <div class="p-4 bg-slate-50 group-hover:bg-indigo-50 rounded-2xl transition duration-200">
+                        ${visualAssets[item.word] || item.emoji}
+                    </div>
+                    <div>
+                        <span class="block text-sm font-bold text-slate-800 capitalize tracking-tight group-hover:text-indigo-600 transition">${item.word}</span>
+                        <span class="text-[10px] text-indigo-400 font-bold uppercase tracking-widest">Speak <i class="fa-solid fa-volume-high ml-0.5"></i></span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+
+        function initNarrativeStory() {
+            const container = document.getElementById("story-word-bank");
+            container.innerHTML = "";
+            
+            // Generate shuffle or ordered words for the visual Word Bank
+            targetWords.forEach(word => {
+                const badge = document.createElement("span");
+                badge.className = "px-3.5 py-1.5 bg-white border border-slate-200 text-slate-700 font-semibold text-xs rounded-xl shadow-sm capitalize";
+                badge.innerText = word;
+                container.appendChild(badge);
+            });
+        }
+
+        function revealStoryWord(element, expectedWord) {
+            if (element.innerText !== expectedWord.toUpperCase()) {
+                element.innerText = expectedWord.toUpperCase();
+                element.className = "inline-block px-3 py-1 bg-emerald-100 border border-emerald-300 text-emerald-900 font-bold text-sm rounded-lg cursor-default mx-1 transition duration-300 animate-pulse";
+                triggerSpeech(expectedWord, "Narrative Answer");
+                
+                // Add minor point score
+                totalScore += 5;
+                updateGlobalDashboard();
+            }
+        }
+
+        function resetStory() {
+            // Re-render the story text element fully to restore "Tap to Reveal" covered elements
+            const p = document.getElementById("narrative-text");
+            p.innerHTML = `
+                Once upon a time, in a 
+                <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'big')">TAP TO REVEAL</span> 
+                valley, lived two friends. Leo drove a 
+                <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'fast')">TAP TO REVEAL</span> 
+                sports car, while Maya preferred her 
+                <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'slow')">TAP TO REVEAL</span> 
+                bicycle. One sunny morning, they decided to explore the 
+                <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'old')">TAP TO REVEAL</span> 
+                castle on top of the hill. Maya bought a 
+                <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'cheap')">TAP TO REVEAL</span> 
+                map for only one dollar, but Leo purchased an extremely 
+                <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'expensive')">TAP TO REVEAL</span> 
+                GPS tracking system. <br><br>
+                To reach the destination, they had to cross a 
+                <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'long')">TAP TO REVEAL</span> 
+                bridge spanning across a deep canyon. However, Maya took a shortcut through a 
+                <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'short')">TAP TO REVEAL</span> 
+                forest path. When they finally met at the high summit, they discovered a brand 
+                <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'new')">TAP TO REVEAL</span> 
+                wooden chest instead of an antique gold trunk. Inside lay a tiny, 
+                <span class="inline-block px-3 py-1 bg-amber-200/70 border border-amber-300 text-amber-950 font-sans font-bold text-xs rounded-lg cursor-pointer transition hover:bg-amber-300 active-tap mx-1" onclick="revealStoryWord(this, 'small')">TAP TO REVEAL</span> 
+                key that beautifully unlocked all the long-lost magical secrets of the entire valley!
+            `;
+        }
+
+
+        function initMultipleChoice() {
+            const container = document.getElementById("mc-exercises-container");
+            container.innerHTML = "";
+            
+            mcQuestions.forEach((q, idx) => {
+                const questionBlock = document.createElement("div");
+                questionBlock.className = "bg-white p-5 rounded-2xl border border-slate-150 shadow-sm flex flex-col md:flex-row gap-5 items-center";
+                
+                let optionButtonsHtml = q.options.map(option => {
+                    return `
+                        <button onclick="checkMcAnswer(this, ${q.id}, '${option}', '${q.word}')" class="mc-option-btn border border-slate-200 rounded-xl py-2 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition active-tap capitalize text-center">
+                            ${option}
+                        </button>
+                    `;
+                }).join("");
+
+                questionBlock.innerHTML = `
+                    <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center text-3xl shrink-0 shadow-inner">
+                        ${q.image}
+                    </div>
+                    <div class="flex-grow w-full">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Question ${idx + 1} of 10</span>
+                        <p class="text-base font-semibold text-slate-800 leading-relaxed mt-1" id="mc-sentence-${q.id}">
+                            "${q.sentence.replace("________", `<span class='underline decoration-indigo-500 decoration-2 font-bold font-mono px-1 text-indigo-600'>_______</span>`)}"
+                        </p>
+                        <div class="grid grid-cols-2 gap-2 mt-4" id="mc-options-container-${q.id}">
+                            ${optionButtonsHtml}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(questionBlock);
+            });
+        }
+
+        function checkMcAnswer(buttonElement, questionId, chosenValue, correctValue) {
+            const container = document.getElementById(`mc-options-container-${questionId}`);
+            const buttons = container.querySelectorAll("button");
+            
+            // Disable all buttons in this prompt to prevent duplicate answers
+            buttons.forEach(btn => btn.disabled = true);
+
+            const sentenceElement = document.getElementById(`mc-sentence-${questionId}`);
+            const questionData = mcQuestions.find(q => q.id === questionId);
+
+            if (chosenValue === correctValue) {
+                // Correct answer style
+                buttonElement.className = "border-emerald-500 bg-emerald-50 text-emerald-700 font-bold rounded-xl py-2 px-4 text-sm capitalize text-center cursor-default";
+                sentenceElement.innerHTML = `"${questionData.sentence.replace("________", `<span class='bg-emerald-100 text-emerald-800 rounded px-2 py-0.5 font-black text-sm capitalize'>${correctValue}</span>`)}"`;
+                
+                // Add points
+                totalScore += 10;
+                updateGlobalDashboard();
+                updateMcScore();
+                triggerSpeech(correctValue, "Correct selection");
+            } else {
+                // Incorrect answer style
+                buttonElement.className = "border-rose-300 bg-rose-50 text-rose-700 font-bold rounded-xl py-2 px-4 text-sm capitalize text-center cursor-default line-through";
+                
+                // Highlight the correct answer
+                buttons.forEach(btn => {
+                    if (btn.innerText.toLowerCase() === correctValue.toLowerCase()) {
+                        btn.className = "border-emerald-500 bg-emerald-50 text-emerald-700 font-bold rounded-xl py-2 px-4 text-sm capitalize text-center cursor-default";
+                    }
+                });
+                sentenceElement.innerHTML = `"${questionData.sentence.replace("________", `<span class='bg-rose-100 text-rose-800 rounded px-2 py-0.5 font-black text-sm capitalize'>${correctValue}</span>`)}"`;
+                triggerSpeech(`The correct word is ${correctValue}`, "Incorrect attempt");
+            }
+        }
+
+        function updateMcScore() {
+            // Count correct options
+            let correctCount = 0;
+            mcQuestions.forEach(q => {
+                const optContainer = document.getElementById(`mc-options-container-${q.id}`);
+                if (optContainer) {
+                    const buttons = optContainer.querySelectorAll("button");
+                    buttons.forEach(btn => {
+                        if (btn.classList.contains("bg-emerald-50") && btn.disabled) {
+                            correctCount++;
+                        }
+                    });
+                }
+            });
+            document.getElementById("mc-quiz-score").innerText = `${correctCount} / 10`;
+        }
+
+
+        function initHeadlines() {
+            const container = document.getElementById("headlines-container");
+            container.innerHTML = "";
+            
+            headlinesData.forEach((item, index) => {
+                const card = document.createElement("div");
+                card.className = "bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4";
+                
+                card.innerHTML = `
+                    <div class="flex-grow">
+                        <span class="text-xs font-bold text-red-500 uppercase tracking-widest"><i class="fa-solid fa-newspaper"></i> News Headline #${index + 1}</span>
+                        <h3 class="text-lg font-black text-slate-800 leading-tight mt-1.5 font-serif italic">"${item.text}"</h3>
+                    </div>
+                    <div class="shrink-0 flex items-center">
+                        <button onclick="revealSynonyms(this, '${item.word}', '${item.synonyms}')" class="active-tap bg-slate-900 hover:bg-indigo-600 text-white font-bold text-xs px-4 py-3 rounded-xl shadow-sm transition-all duration-200">
+                            Reveal Synonyms <i class="fa-solid fa-eye ml-1"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function revealSynonyms(btn, word, synonyms) {
+            const parent = btn.parentElement;
+            parent.innerHTML = `
+                <div class="bg-indigo-50 border border-indigo-100 p-3 rounded-xl max-w-xs transition duration-300 text-left animate-fade-in">
+                    <p class="text-[9px] font-bold text-indigo-500 uppercase tracking-wider">Synonyms of "${word}"</p>
+                    <p class="text-xs font-bold text-slate-800 mt-1">${synonyms}</p>
+                </div>
+            `;
+            triggerSpeech(`${word} synonyms are ${synonyms}`, "Synonym Reveal");
+            totalScore += 5;
+            updateGlobalDashboard();
+        }
+
+
+        function initFitbReveal() {
+            const container = document.getElementById("fitb-reveal-grid");
+            container.innerHTML = "";
+            
+            fitbSentences.forEach((item, index) => {
+                const card = document.createElement("div");
+                card.className = "bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between h-36";
+                
+                card.innerHTML = `
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sentence #${index + 1} of 10</span>
+                    <p class="text-sm font-semibold text-slate-700 leading-relaxed mt-2">
+                        "${item.start}<span id="fitb-cover-${item.id}" onclick="revealFitbWord(${item.id}, '${item.target}')" class="inline-block px-3 py-1 bg-slate-950 border border-slate-800 text-white font-mono font-bold text-xs rounded-lg cursor-pointer transition hover:bg-slate-800 mx-1">CLICK TO REVEAL</span>${item.end}"
+                    </p>
+                    <div class="h-2"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function revealFitbWord(id, targetWord) {
+            const cover = document.getElementById(`fitb-cover-${id}`);
+            if (cover) {
+                cover.outerHTML = `<span class="bg-indigo-100 text-indigo-800 font-extrabold px-2.5 py-0.5 rounded font-mono text-sm capitalize mx-1 border border-indigo-200">${targetWord}</span>`;
+                triggerSpeech(targetWord, "Revealed Word");
+                totalScore += 5;
+                updateGlobalDashboard();
+            }
+        }
+
+        function resetFitbReveals() {
+            initFitbReveal();
+        }
+
+
+        function initPopCulture() {
+            const container = document.getElementById("pop-culture-grid");
+            container.innerHTML = "";
+            
+            popCultureQuotes.forEach((item, index) => {
+                const card = document.createElement("div");
+                card.className = "bg-slate-950 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden text-white flex flex-col justify-between";
+                
+                card.innerHTML = `
+                    <!-- Simulated Premium Video Player Header -->
+                    <div class="bg-slate-900 px-4 py-3 flex items-center justify-between border-b border-slate-800/60">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                            <span class="text-xs font-bold text-slate-300 tracking-tight">${item.media}</span>
+                        </div>
+                        <span class="text-[10px] font-mono text-slate-500 uppercase tracking-wider">SCENE CLIPS</span>
+                    </div>
+
+                    <!-- Video Subtitles / Quote Body -->
+                    <div class="p-6 flex-grow flex flex-col justify-center min-h-[140px] bg-gradient-to-b from-slate-950 to-slate-900/40 relative">
+                        <span class="absolute top-4 left-6 text-slate-800 text-6xl pointer-events-none font-serif">“</span>
+                        <p class="text-sm font-medium font-serif italic text-slate-100 leading-relaxed text-center z-10 px-4">
+                            "${item.quote.replace(item.target, "_____")}"
+                        </p>
+                        <span class="text-center text-[10px] text-slate-500 mt-3 font-semibold">— Speaker: ${item.character}</span>
+                    </div>
+
+                    <!-- Video Controls Playback Bar -->
+                    <div class="p-4 bg-slate-900 border-t border-slate-800/80 flex flex-col gap-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <button onclick="triggerSpeech('${item.quote.replace(/[\[\]]/g, '')}', '${item.character}')" class="active-tap bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-play"></i> Play Quote Audio
+                            </button>
+
+                            <button onclick="revealMovieWord(this, '${item.target}')" class="active-tap bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs px-3.5 py-2.5 rounded-lg transition">
+                                Reveal Adjective
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function revealMovieWord(button, targetWord) {
+            button.className = "bg-emerald-600 text-white font-bold text-xs px-4 py-2.5 rounded-lg transition cursor-default";
+            button.innerHTML = `Correct: <span class="capitalize font-black font-sans ml-1">${targetWord}</span>`;
+            triggerSpeech(targetWord, "Target Vocabulary");
+            totalScore += 10;
+            updateGlobalDashboard();
+        }
+
+
+        function initListeningLab() {
+            const container = document.getElementById("listening-lab-grid");
+            container.innerHTML = "";
+            
+            listeningSentences.forEach((item, index) => {
+                const card = document.createElement("div");
+                card.className = "bg-white p-5 rounded-2xl border border-slate-150 shadow-sm flex items-center gap-4 hover:border-indigo-100 transition duration-150";
+                
+                card.innerHTML = `
+                    <div class="shrink-0">
+                        <button onclick="triggerSpeech(\`${item.speech}\`, 'Listening Prompt ${item.id}')" class="active-tap bg-indigo-50 hover:bg-indigo-100 text-indigo-600 p-4 rounded-full text-lg shadow-sm transition">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                    <div class="flex-grow">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Listening Ex #${index + 1}</span>
+                        <p class="text-xs text-slate-500 font-semibold italic mt-0.5">"${item.hint}"</p>
+                        <div class="mt-3 flex items-center gap-2">
+                            <button onclick="revealListeningWord(this, '${item.word}')" class="active-tap border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold text-[10px] uppercase tracking-wider py-1.5 px-3 rounded-lg transition">
+                                Reveal Word <i class="fa-solid fa-eye ml-0.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function revealListeningWord(btn, word) {
+            btn.className = "bg-emerald-50 border border-emerald-100 text-emerald-700 font-extrabold text-xs px-3 py-1.5 rounded-lg cursor-default capitalize";
+            btn.innerHTML = `Word: ${word}`;
+            triggerSpeech(word, "Revealed");
+            totalScore += 5;
+            updateGlobalDashboard();
+        }
+
+
+        function initTfExam() {
+            const container = document.getElementById("exam-container");
+            container.innerHTML = "";
+            
+            tfExamData.forEach((q, idx) => {
+                const questionBlock = document.createElement("div");
+                questionBlock.className = "bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col sm:flex-row justify-between sm:items-center gap-4";
+                
+                questionBlock.innerHTML = `
+                    <div class="flex-grow">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Statement ${idx + 1} of 10</span>
+                        <p class="text-base font-semibold text-slate-800 leading-relaxed mt-1">
+                            "${q.text}"
+                        </p>
+                        <div class="mt-2 text-xs font-semibold text-slate-500 hidden" id="tf-explanation-${q.id}">
+                            ${q.explanation}
+                        </div>
+                    </div>
+                    <div class="shrink-0 flex items-center gap-2" id="tf-buttons-container-${q.id}">
+                        <button onclick="checkTfAnswer(${q.id}, true)" class="active-tap bg-slate-50 border border-slate-200 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 font-extrabold text-xs px-4 py-2.5 rounded-xl transition">
+                            TRUE
+                        </button>
+                        <button onclick="checkTfAnswer(${q.id}, false)" class="active-tap bg-slate-50 border border-slate-200 text-slate-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 font-extrabold text-xs px-4 py-2.5 rounded-xl transition">
+                            FALSE
+                        </button>
+                    </div>
+                `;
+                container.appendChild(questionBlock);
+            });
+        }
+
+        function checkTfAnswer(questionId, answerSelected) {
+            const container = document.getElementById(`tf-buttons-container-${questionId}`);
+            const questionData = tfExamData.find(q => q.id === questionId);
+            const explanationBlock = document.getElementById(`tf-explanation-${questionId}`);
+            
+            // Disable container interaction
+            container.innerHTML = "";
+
+            if (answerSelected === questionData.answer) {
+                // Correct Answer selected
+                container.innerHTML = `
+                    <span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3.5 py-2 rounded-xl border border-emerald-200">
+                        <i class="fa-solid fa-circle-check"></i> CORRECT (+10 XP)
+                    </span>
+                `;
+                explanationBlock.classList.remove("hidden", "text-slate-500");
+                explanationBlock.classList.add("text-emerald-600");
+                totalScore += 10;
+                updateGlobalDashboard();
+                updateExamScore();
+                triggerSpeech("That is absolutely correct!", "System Alert");
+            } else {
+                // Incorrect Answer selected
+                container.innerHTML = `
+                    <span class="inline-flex items-center gap-1 bg-rose-100 text-rose-800 font-extrabold text-xs px-3.5 py-2 rounded-xl border border-rose-200">
+                        <i class="fa-solid fa-circle-xmark"></i> WRONG
+                    </span>
+                `;
+                explanationBlock.classList.remove("hidden", "text-slate-500");
+                explanationBlock.classList.add("text-rose-600");
+                updateExamScore();
+                triggerSpeech("That is incorrect. Look closely at the statement.", "System Alert");
+            }
+        }
+
+        function updateExamScore() {
+            let correctCount = 0;
+            tfExamData.forEach(q => {
+                const container = document.getElementById(`tf-buttons-container-${q.id}`);
+                if (container && container.innerText.includes("CORRECT")) {
+                    correctCount++;
+                }
+            });
+            document.getElementById("exam-score").innerText = `${correctCount} / 10`;
+        }
+
+        function resetExam() {
+            initTfExam();
+            document.getElementById("exam-score").innerText = "0 / 10";
+        }
+
+
+        window.onload = function() {
+            // Initiate all structured dynamic content engines
+            initDefinitionsFlip();
+            initSoundAndSight();
+            initNarrativeStory();
+            initMultipleChoice();
+            initHeadlines();
+            initFitbReveal();
+            initPopCulture();
+            initListeningLab();
+            initTfExam();
+
+            // Setup default navigation state
+            switchTab(0);
+        }
+    </script>
+</body>
+</html>
